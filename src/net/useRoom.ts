@@ -6,8 +6,12 @@ import { WsBackend } from './ws-backend.ts';
 
 /** Supabase when configured at build time, otherwise the bundled WebSocket server. */
 async function makeBackend(): Promise<Backend> {
-  const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-  const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+  // VITE_* when set by hand; NEXT_PUBLIC_* when set by the Vercel ↔ Supabase integration.
+  const env = import.meta.env;
+  const url = (env.VITE_SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL) as string | undefined;
+  const key = (env.VITE_SUPABASE_ANON_KEY ||
+    env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) as string | undefined;
   if (url && key) {
     const { SupabaseBackend } = await import('./supabase-backend.ts');
     return new SupabaseBackend(url, key);
