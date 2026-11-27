@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { detectLang, LangContext, makeT, type Lang } from '../i18n.ts';
-import { storage } from '../net/backend.ts';
 import { useRoom } from '../net/useRoom.ts';
 import { Game } from './Game.tsx';
 import { Home } from './Home.tsx';
@@ -16,10 +15,7 @@ export function App() {
     () => ({
       lang,
       t,
-      setLang: (l: Lang) => {
-        storage('sc.lang', l);
-        setLangState(l);
-      },
+      setLang: (l: Lang) => setLangState(l),
     }),
     [lang, t],
   );

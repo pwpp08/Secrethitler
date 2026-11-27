@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 
-export type Lang = 'hu' | 'en';
+export type Lang = 'en';
 
 const en = {
   appName: 'Shadow Chancellor',
@@ -104,6 +104,15 @@ const en = {
   power_peek: 'Policy peek',
   power_special_election: 'Special election',
   power_execute: 'Execution',
+  power_desc_investigate: 'President inspects a player’s party card.',
+  power_desc_peek: 'President secretly views the next three decrees.',
+  power_desc_special_election: 'President chooses who presides next.',
+  power_desc_execute: 'President must execute a player.',
+  board_knows_small: '5–6 players · 1 Order member · the Shadow knows the Order',
+  board_knows_medium: '7–8 players · 2 Order members · the Shadow knows no one',
+  board_knows_large: '9–10 players · 3 Order members · the Shadow knows no one',
+  chaosNote: 'Three failed votes: the top decree is enacted',
+  fail: 'Fail',
   power_short_investigate: 'Investigate',
   power_short_peek: 'Peek',
   power_short_special_election: 'Special election',
@@ -119,7 +128,7 @@ const en = {
   draw: 'Draw',
   discard: 'Discard',
   vetoUnlocked: 'Veto power unlocked',
-  shadowDanger: 'If the Shadow is elected Chancellor, the Order wins',
+  shadowDanger: 'After 3 Order decrees: if the Shadow is elected Chancellor, the Order wins',
 
   // Status tags
   tag_termLimited: 'Term-limited',
@@ -189,184 +198,7 @@ const en = {
 
 export type MsgKey = keyof typeof en;
 
-const hu: Record<MsgKey, string> = {
-  appName: 'Árnyékkancellár',
-  tagline: 'Rejtett hűségek játéka · 1932',
-  yourName: 'A neved',
-  createRoom: 'Új szoba',
-  joinRoom: 'Csatlakozás',
-  roomCode: 'Szobakód',
-  join: 'Csatlakozom',
-  create: 'Létrehozás',
-  back: 'Vissza',
-  rules: 'Szabályok',
-  language: 'Nyelv',
-  connecting: 'Kapcsolódás…',
-  reconnecting: 'Megszakadt a kapcsolat — újracsatlakozás…',
-  installApp: 'Telepítés',
-
-  lobby: 'Váróterem',
-  shareCode: 'A barátaid ezzel a kóddal vagy a QR-kóddal csatlakozhatnak',
-  players: 'Játékosok',
-  host: 'Házigazda',
-  you: 'te',
-  startGame: 'Játék indítása',
-  needPlayers: 'Még {n} játékos kell az induláshoz (5–10).',
-  waitingForHost: 'Várakozás, hogy a házigazda elindítsa a játékot…',
-  leaveRoom: 'Kilépés a szobából',
-  remove: 'Eltávolítás',
-  seatOrder: 'Az ülésrend adja az elnöki sorrendet. Rendezzétek úgy, ahogy az asztal körül ültök.',
-  spectating: 'Egy játék épp folyik. A következő játékba már te is bekerülsz.',
-  copyLink: 'Meghívó link másolása',
-  copied: 'Másolva!',
-
-  role_republican: 'Köztársasági',
-  role_order: 'Vasrendi',
-  role_shadow: 'Az Árnyék',
-  team_republic: 'Köztársaság',
-  team_order: 'Vasrend',
-  secretRole: 'Titkos szerep',
-  partyMembership: 'Párttagság',
-  republicDecree: 'Köztársasági',
-  orderDecree: 'Vasrendi',
-  decree: 'Rendelet',
-  president: 'Elnök',
-  chancellor: 'Kancellár',
-  topSecret: 'Szigorúan titkos',
-
-  goal_republican: 'Iktass be 5 köztársasági rendeletet, vagy végeztesd ki az Árnyékot. Senki kilétét nem ismered.',
-  goal_order: 'Iktass be 6 vasrendi rendeletet, vagy juttasd az Árnyékot kancellárságba 3 vasrendi rendelet után. Védd az Árnyékot!',
-  goal_shadow: 'Iktass be 6 vasrendi rendeletet, vagy légy kancellár 3 vasrendi rendelet után. Viselkedj köztársaságiként!',
-
-  nightTitle: 'Leszáll az éj',
-  openEnvelope: 'Koppints a borítékra a kinyitáshoz. Figyelj, hogy senki ne lássa a képernyődet!',
-  yourAllies: 'Szövetségeseid',
-  orderMembersAre: 'Vasrendi tagok:',
-  shadowIs: 'Az Árnyék:',
-  shadowDoesNotKnow: 'Az Árnyék nem tudja, kik a vasrendi tagok.',
-  youKnowNothing: 'Senki hűségét nem ismered. Óvatosan bízz!',
-  shadowKnowsNothing: 'Nem tudod, kik a szövetségeseid. Ők viszont ismernek téged.',
-  imReady: 'Kész vagyok — boríték bezárása',
-  waitingForOthers: 'Várakozás a többiekre… ({n}/{total} kész)',
-  holdToPeek: 'Tartsd nyomva',
-
-  round: '{n}. kör',
-  specialElection: 'Rendkívüli választás',
-  phase_nominate_me: 'Te vagy az Elnök. Jelölj Kancellárt!',
-  phase_nominate: '{p} az Elnök, és épp Kancellárt jelöl.',
-  phase_vote: 'Szavazás a kormányról: Elnök {p}, Kancellár {c}.',
-  phase_vote_done: 'Szavaztál. Még {n} szavazatra várunk…',
-  phase_leg_pres_me: 'Elnök vagy: dobj el titokban egy rendeletet. A másik kettő a Kancellárhoz kerül.',
-  phase_leg_pres: '{p} Elnök három rendeletet néz át…',
-  phase_leg_chan_me: 'Kancellár vagy: válaszd ki a rendeletet, amit BEIKTATSZ. A másikat eldobod.',
-  phase_leg_chan: '{c} Kancellár választ egy rendeletet…',
-  phase_veto_me: 'A Kancellár meg akarja vétózni a napirendet. Egyetértesz?',
-  phase_veto: '{c} Kancellár vétót kért. {p} Elnök dönt…',
-  phase_exec_me_investigate: 'Elnöki képesség: vizsgáld meg egy játékos hűségét.',
-  phase_exec_me_peek: 'Elnöki képesség: ez a húzópakli három legfelső rendelete.',
-  phase_exec_me_special_election: 'Elnöki képesség: válaszd ki a következő Elnököt.',
-  phase_exec_me_execute: 'Elnöki képesség: ki kell végezned egy játékost.',
-  phase_exec: '{p} Elnök elnöki képességet használ: {power}.',
-  youAreDead: 'Kivégeztek. Ne beszélj, ne szavazz, és semmit ne árulj el!',
-  tapPlayer: 'Koppints egy játékosra fent',
-
-  nominate: '{name} jelölése',
-  investigate: '{name} vizsgálata',
-  appoint: '{name} legyen az Elnök',
-  execute: '{name} kivégzése',
-  done: 'Kész',
-  discardThis: 'Eldob',
-  enactThis: 'Beiktat',
-  requestVeto: 'Vétó kérése',
-  agreeVeto: 'Ja! Vétó',
-  refuseVeto: 'Nein! Iktass be egyet',
-  vetoRefused: 'Az Elnök elutasította a vétót. Be kell iktatnod egy rendeletet.',
-  confirm: 'Megerősítés',
-  cancel: 'Mégse',
-
-  power_investigate: 'Hűségvizsgálat',
-  power_peek: 'Rendelet-lesés',
-  power_special_election: 'Rendkívüli választás',
-  power_execute: 'Kivégzés',
-  power_short_investigate: 'Vizsgálat',
-  power_short_peek: 'Lesés',
-  power_short_special_election: 'Rendk. választás',
-  power_short_execute: 'Kivégzés',
-
-  republicBoard: 'Köztársaság',
-  orderBoard: 'Vasrend',
-  republicWins: 'A Köztársaság nyer',
-  orderWins: 'A Vasrend nyer',
-  electionTracker: 'Választáskövető',
-  chaos: 'Káosz',
-  draw: 'Húzó',
-  discard: 'Dobó',
-  vetoUnlocked: 'A vétójog életbe lépett',
-  shadowDanger: 'Ha az Árnyékot Kancellárrá választják, a Vasrend nyer',
-
-  tag_termLimited: 'Nem jelölhető',
-  tag_notShadow: 'Nem az Árnyék',
-  tag_dead: 'Kivégezve',
-  tag_investigated: 'Megvizsgálva',
-  tag_nominee: 'Jelölt',
-  tag_voted: 'Szavazott',
-  tag_ready: 'Kész',
-
-  ev_elected: 'Megválasztva!',
-  ev_rejected: 'Elutasítva',
-  ev_theVote: 'A szavazás',
-  ev_enacted_R: 'Köztársasági rendelet beiktatva',
-  ev_enacted_O: 'Vasrendi rendelet beiktatva',
-  ev_chaos: 'Három sikertelen kormány: káosz tör ki. A legfelső rendelet életbe lép.',
-  ev_vetoed: 'A napirendet megvétózták. Mindkét rendelet eldobásra kerül.',
-  ev_executed: 'Kivégezték: {name}.',
-  ev_investigated: '{p} megvizsgálta {t} hűségét.',
-  ev_peeked: '{p} megnézte a három legfelső rendeletet.',
-  ev_special: '{p} {t} játékost választotta következő Elnöknek.',
-  ev_reshuffled: 'A rendeleteket újrakeverték.',
-  investigationResult: '{name} párttagsága:',
-  tapToContinue: 'Koppints a folytatáshoz',
-  notes: 'Titkos jegyzeteid',
-  note_investigation: '{r}. kör: {name} → {team}',
-  note_peek: '{r}. kör: a felső rendeletek: {cards}',
-
-  gameOver: 'Vége a játéknak',
-  win_republic_policies: 'Öt köztársasági rendelet lépett életbe. A Köztársaság áll!',
-  win_shadow_executed: 'Az Árnyékot kivégezték. A Köztársaság megmenekült!',
-  win_order_policies: 'Hat vasrendi rendelet lépett életbe. A Vasrend átveszi a hatalmat!',
-  win_shadow_elected: 'Az Árnyékot Kancellárrá választották. A Vasrend átveszi a hatalmat!',
-  winner_republic: 'A Köztársaság győzött',
-  winner_order: 'A Vasrend győzött',
-  allRoles: 'Mindenki titkos szerepe',
-  history: 'Kormányok története',
-  newGame: 'Új játék (ugyanezekkel)',
-  backToLobby: 'Vissza a váróterembe',
-  log: 'Napló',
-  noHistory: 'Még nem volt kormány.',
-  hist_round: '{n}.',
-  hist_failed: 'elutasítva',
-  hist_chaos: 'káosz',
-  hist_vetoed: 'megvétózva',
-
-  sound: 'Hang',
-  close: 'Bezárás',
-
-  err_name_required: 'Add meg a neved.',
-  err_room_not_found: 'Nincs ilyen kódú szoba.',
-  err_room_full: 'A szoba megtelt (10 játékos).',
-  err_name_taken: 'Ezt a nevet már valaki használja a szobában.',
-  err_not_enough_players: 'Legalább 5 játékos kell.',
-  err_already_started: 'A játék már elindult.',
-  err_host_only: 'Ezt csak a házigazda teheti meg.',
-  err_ineligible: 'Ez a játékos nem jelölhető.',
-  err_not_your_turn: 'Nem te következel.',
-  err_wrong_phase: 'Ez most nem lehetséges.',
-  err_you_are_dead: 'Kivégzett játékos nem cselekedhet.',
-  err_generic: 'Hiba történt ({code}).',
-  err_offline: 'Nincs kapcsolat a játékszerverrel.',
-};
-
-export const dictionaries: Record<Lang, Record<MsgKey, string>> = { en, hu };
+export const dictionaries: Record<Lang, Record<MsgKey, string>> = { en };
 
 export type T = (key: MsgKey, vars?: Record<string, string | number>) => string;
 
@@ -380,13 +212,7 @@ export function makeT(lang: Lang): T {
 }
 
 export function detectLang(): Lang {
-  try {
-    const saved = localStorage.getItem('sc.lang');
-    if (saved === 'hu' || saved === 'en') return saved;
-  } catch {
-    /* ignore */
-  }
-  return typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('hu') ? 'hu' : 'en';
+  return 'en';
 }
 
 export const LangContext = createContext<{ lang: Lang; t: T; setLang: (l: Lang) => void }>({

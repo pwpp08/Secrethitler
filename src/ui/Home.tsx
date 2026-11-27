@@ -6,7 +6,7 @@ import { BackendError, storage } from '../net/backend.ts';
 import type { RoomApi } from '../net/useRoom.ts';
 
 export function Home({ room }: { room: RoomApi }) {
-  const { t, lang } = useT();
+  const { t } = useT();
   const urlCode = normalizeCode(new URLSearchParams(location.search).get('room') ?? '');
   const [mode, setMode] = useState<'menu' | 'create' | 'join'>(urlCode ? 'join' : 'menu');
   const [name, setName] = useState(storage('sc.name') ?? '');
@@ -30,12 +30,11 @@ export function Home({ room }: { room: RoomApi }) {
     }
   };
 
-  const lines: [string, string] = lang === 'hu' ? ['ÁRNYÉK', 'KANCELLÁR'] : ['SHADOW', 'CHANCELLOR'];
 
   return (
     <main>
       <div className="poster">
-        <Poster lines={lines} tagline={t('tagline')} />
+        <Poster />
       </div>
       {mode === 'menu' ? (
         <div className="home-actions">

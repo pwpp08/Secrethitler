@@ -17,79 +17,99 @@ export function Boards({ game }: { game: PlayerGameView }) {
   const { t } = useT();
   const newR = useJustPlaced(game.republicPolicies);
   const newO = useJustPlaced(game.orderPolicies);
+  const nextPower = game.orderPolicies < 5 ? game.board[game.orderPolicies] : null;
 
   return (
     <div className="boards">
       <section className="board republic" aria-label={t('republicBoard')}>
-        <div className="board-title">
-          <RepublicEmblem size={24} />
-          {t('republicBoard')}
-        </div>
-        <div className="slots five">
-          {Array.from({ length: 5 }, (_, i) => (
-            <div key={i} className={`slot ${i === 4 ? 'win' : ''}`} data-testid={`r-slot-${i}`}>
-              {i < game.republicPolicies ? (
-                <PolicyCard policy="R" label={t('republicDecree')} decree={t('decree')} className={i === newR ? 'just-placed' : ''} />
-              ) : i === 4 ? (
-                <>
-                  <span style={{ fontSize: 18 }}>★</span>
-                  {t('republicWins')}
-                </>
-              ) : null}
-            </div>
-          ))}
-        </div>
-        <div className="board-foot">
+        <header className="board-head">
+          <RepublicEmblem size={22} />
+          <h3>{t('republicBoard')}</h3>
+          <RepublicEmblem size={22} />
+        </header>
+        <div className="board-field">
+          <div className="slots five">
+            {Array.from({ length: 5 }, (_, i) => (
+              <div key={i} className={`slot ${i === 4 ? 'win' : ''}`} data-testid={`r-slot-${i}`}>
+                {i < game.republicPolicies ? (
+                  <PolicyCard policy="R" className={i === newR ? 'just-placed' : ''} />
+                ) : i === 4 ? (
+                  <>
+                    <RepublicEmblem size={20} />
+                    <span>{t('republicWins')}</span>
+                  </>
+                ) : null}
+              </div>
+            ))}
+          </div>
           <div className="tracker" aria-label={t('electionTracker')} data-testid="tracker" data-value={game.electionTracker}>
-            <span>{t('electionTracker')}</span>
+            <span className="tracker-label">{t('electionTracker')}</span>
             {[1, 2, 3].map((n) => (
-              <span key={n} className={`dot ${n <= game.electionTracker ? 'on' : ''} ${n === 3 ? 'chaos' : ''}`}>
-                {n === 3 ? '!' : ''}
+              <span key={n} className="tracker-step">
+                <span className="tracker-arrow">{t('fail')} ›</span>
+                <span className={`dot ${n <= game.electionTracker ? 'on' : ''} ${n === 3 ? 'chaos' : ''}`}>{n === 3 ? '!' : ''}</span>
               </span>
             ))}
           </div>
-          <div className="piles">
-            <span className="pile" title={t('draw')}>
-              <CardBack />
-              {game.drawCount}
-            </span>
-            <span className="pile" title={t('discard')} style={{ opacity: 0.75 }}>
-              <CardBack />
-              {game.discardCount}
-            </span>
-          </div>
+          <div className="tracker-note">{t('chaosNote')}</div>
         </div>
       </section>
 
+      <div className="piles">
+        <div className="pile" title={t('draw')}>
+          <CardBack />
+          <div>
+            <b>{game.drawCount}</b>
+            <span>{t('draw')}</span>
+          </div>
+        </div>
+        <div className="pile" title={t('discard')}>
+          <CardBack />
+          <div>
+            <b>{game.discardCount}</b>
+            <span>{t('discard')}</span>
+          </div>
+        </div>
+      </div>
+
       <section className="board order" aria-label={t('orderBoard')}>
-        <div className="board-title">
-          <OrderEmblem size={24} />
-          {t('orderBoard')}
-        </div>
-        <div className="slots six">
-          {game.board.map((power, i) => (
-            <div key={i} className={`slot ${i === 5 ? 'win' : ''} ${i >= 3 ? 'danger' : ''}`} data-testid={`o-slot-${i}`}>
-              {i < game.orderPolicies ? (
-                <PolicyCard policy="O" label={t('orderDecree')} decree={t('decree')} className={i === newO ? 'just-placed' : ''} />
-              ) : i === 5 ? (
-                <>
-                  <OrderEmblem size={22} />
-                  {t('orderWins')}
-                </>
-              ) : power ? (
-                <>
-                  <PowerIcon power={power} size={22} />
-                  {t(`power_short_${power}` as MsgKey)}
-                  {i === 4 && <span style={{ color: 'var(--brass-light)' }}>+ VETO</span>}
-                </>
-              ) : null}
+        <header className="board-head">
+          <OrderEmblem size={22} />
+          <h3>{t('orderBoard')}</h3>
+          <OrderEmblem size={22} />
+        </header>
+        <div className="board-field">
+          <div className="board-strip">{t(`board_knows_${game.boardKind}` as MsgKey)}</div>
+          <div className="slots six">
+            {game.board.map((power, i) => (
+              <div key={i} className={`slot ${i === 5 ? 'win' : ''} ${i >= 3 ? 'danger' : ''}`} data-testid={`o-slot-${i}`}>
+                {i < game.orderPolicies ? (
+                  <PolicyCard policy="O" className={i === newO ? 'just-placed' : ''} />
+                ) : i === 5 ? (
+                  <>
+                    <OrderEmblem size={20} />
+                    <span>{t('orderWins')}</span>
+                  </>
+                ) : power ? (
+                  <>
+                    <PowerIcon power={power} size={22} />
+                    <span>{t(`power_short_${power}` as MsgKey)}</span>
+                    {i === 4 && <span className="veto-mark">+ VETO</span>}
+                  </>
+                ) : null}
+              </div>
+            ))}
+          </div>
+          {nextPower && (
+            <div className="board-next">
+              <PowerIcon power={nextPower} size={18} /> {t(`power_desc_${nextPower}` as MsgKey)}
             </div>
-          ))}
-        </div>
-        <div className="danger-note">
-          {game.orderPolicies >= 3 ? '⚠ ' : ''}
-          {t('shadowDanger')} ({'≥'}3)
-          {game.vetoUnlocked && <div style={{ marginTop: 4 }}>✦ {t('vetoUnlocked')}</div>}
+          )}
+          <div className={`board-strip danger ${game.orderPolicies >= 3 ? 'live' : ''}`}>
+            {game.orderPolicies >= 3 ? '⚠ ' : ''}
+            {t('shadowDanger')}
+          </div>
+          {game.vetoUnlocked && <div className="board-strip">✦ {t('vetoUnlocked')}</div>}
         </div>
       </section>
     </div>

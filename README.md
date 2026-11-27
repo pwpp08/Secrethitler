@@ -1,11 +1,11 @@
-# Shadow Chancellor · Árnyékkancellár
+# Shadow Chancellor
 
 A hidden-role social deduction game for **5–10 players in the same room**, one phone each.
-It's an installable PWA with a Hungarian and English interface.
+It's an installable PWA with an English interface.
 
 It's 1932, in a fictional republic. Most players are loyal **Republicans**. The **Iron Order** hides among them, and one Order player is **the Shadow**, who wants to become Chancellor.
 
-Everything here is original: the theme, the name and the vector artwork in `src/art/`. The rules follow the classic hidden-role election game: election tracker, term limits, presidential powers and veto.
+Everything here is original: the theme, the name and the vector artwork in `src/art/`, drawn in a flat, screen-printed 1930s style (open `/?art` to see every card on one page). The rules follow the classic hidden-role election game: election tracker, term limits, presidential powers and veto.
 
 ## Play locally (same Wi-Fi)
 

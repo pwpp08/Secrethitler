@@ -74,7 +74,7 @@ export function Dock({
   };
 
   const legalTypes = new Set(game.legal.map((a) => a.type));
-  const errorEl = err && <p className="error" style={{ margin: 0, color: 'var(--paper)' }}>{err}</p>;
+  const errorEl = err && <p className="error">{err}</p>;
 
   if (!game.alive && game.phase !== 'game_over') {
     return (

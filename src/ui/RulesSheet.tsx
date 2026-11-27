@@ -57,68 +57,12 @@ function RulesEn() {
   );
 }
 
-function RulesHu() {
-  return (
-    <div className="rules-text">
-      <p>
-        <b>1932.</b> A törékeny Köztársaság próbál ellenállni a feltörekvő <b>Vasrendnek</b>. A legtöbb játékos hűséges köztársasági, de a Vasrend
-        köztetek rejtőzik — és egyikük maga <b>az Árnyék</b>, aki kancellár akar lenni.
-      </p>
-      <h3>Csapatok és célok</h3>
-      <ul>
-        <li>
-          A <b>Köztársaság</b> nyer, ha 5 köztársasági rendelet életbe lép, vagy ha kivégzik az Árnyékot.
-        </li>
-        <li>
-          A <b>Vasrend</b> nyer, ha 6 vasrendi rendelet életbe lép, vagy ha az Árnyékot Kancellárrá választják, miután már 3 vasrendi rendelet van a
-          táblán.
-        </li>
-      </ul>
-      <p>
-        Csapatok: 5 játékos: 3 + 1 + Árnyék · 6: 4 + 1 + Á · 7: 4 + 2 + Á · 8: 5 + 2 + Á · 9: 5 + 3 + Á · 10: 6 + 3 + Á. A pakliban 6 köztársasági és 11
-        vasrendi rendelet van.
-      </p>
-      <h3>Éjszaka</h3>
-      <p>
-        A vasrendi tagok megismerik egymást és az Árnyékot. 5–6 játékosnál az Árnyék is ismeri a Vasrendet; 7–10 játékosnál az Árnyék senkit sem ismer.
-      </p>
-      <h3>Egy kör menete</h3>
-      <ul>
-        <li>
-          <b>Választás.</b> Az elnökség az óramutató járásával megegyezően halad. Az Elnök Kancellárt jelöl. Az előző körben <i>megválasztott</i> Elnök
-          és Kancellár nem jelölhető (ha már csak 5 játékos él, csak az előző Kancellár). Mindenki egyszerre szavaz Ja!/Nein! kártyával; az igenek
-          többsége kell a megválasztáshoz (döntetlen = bukás).
-        </li>
-        <li>
-          <b>Választáskövető.</b> Minden sikertelen szavazás eggyel lépteti. Három egymást követő sikertelen kormány után a legfelső rendelet életbe lép
-          (képessége elvész), a követő visszaáll, és a jelölhetőségi korlátozás megszűnik.
-        </li>
-        <li>
-          <b>Törvényhozás.</b> Az Elnök húz 3 rendeletet, titokban eldob 1-et, a maradék 2-t átadja a Kancellárnak, aki 1-et beiktat, a másikat eldobja.
-          Közben tilos a kommunikáció! Utána bárki bármit mondhat — és hazudhat is.
-        </li>
-        <li>
-          <b>Végrehajtás.</b> Egyes vasrendi rendeletek elnöki képességet adnak, amit kötelező használni: hűségvizsgálat (párttagság megnézése; mindenkit
-          csak egyszer), rendkívüli választás (a következő Elnök kijelölése, utána a sorrend folytatódik), rendelet-lesés (a 3 felső lap megnézése),
-          kivégzés.
-        </li>
-        <li>
-          <b>Vétó.</b> 5 vasrendi rendelet után a Kancellár vétót javasolhat. Ha az Elnök egyetért, mindkét rendelet eldobásra kerül, és a
-          választáskövető lép egyet.
-        </li>
-      </ul>
-      <p>Ha 3-nál kevesebb rendelet marad a húzópakliban, összekeverik a dobópaklival.</p>
-      <p>Bármiről lehet hazudni — kivéve, hogy kivégzéskor, illetve 3 vasrendi rendelet utáni kancellárrá választáskor az Árnyék kiléte kiderül (ezt az app intézi).</p>
-    </div>
-  );
-}
-
 export function RulesSheet({ onClose }: { onClose: () => void }) {
-  const { t, lang } = useT();
+  const { t } = useT();
   return (
     <div className="overlay scroll" role="dialog">
       <h1 className="overlay-title">{t('rules')}</h1>
-      <div className="paper drawer">{lang === 'hu' ? <RulesHu /> : <RulesEn />}</div>
+      <div className="paper drawer"><RulesEn /></div>
       <button className="btn" onClick={onClose}>
         {t('close')}
       </button>
