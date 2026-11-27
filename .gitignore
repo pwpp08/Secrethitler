@@ -1,0 +1,9 @@
+node_modules
+dist
+dev-dist
+data
+.env
+.env.local
+supabase/.temp
+supabase/functions/_shared/engine
+test-results

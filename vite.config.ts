@@ -1,0 +1,45 @@
+/// <reference types="vitest/config" />
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
+
+export default defineConfig({
+  plugins: [
+    react(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      injectRegister: false,
+      includeAssets: ['icon.svg', 'apple-touch-icon.png', 'favicon-32.png'],
+      manifest: {
+        name: 'Shadow Chancellor',
+        short_name: 'Shadow Chancellor',
+        description: 'A social deduction game of hidden loyalties for 5–10 players, one phone each.',
+        lang: 'hu',
+        theme_color: '#161514',
+        background_color: '#1b1917',
+        display: 'standalone',
+        orientation: 'portrait',
+        start_url: '/',
+        scope: '/',
+        icons: [
+          { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/ws/, /^\/healthz/],
+      },
+    }),
+  ],
+  server: {
+    proxy: {
+      '/ws': { target: 'ws://localhost:8787', ws: true },
+    },
+  },
+  test: {
+    include: ['tests/**/*.test.ts'],
+  },
+});
