@@ -21,7 +21,8 @@ export function App() {
   );
   const room = useRoom();
   const [rulesOpen, setRulesOpen] = useState(false);
-  usePwaUpdate();
+  const g = room.view?.game;
+  usePwaUpdate(!room.booting && (!g || g.phase === 'game_over'));
 
   useEffect(() => {
     document.documentElement.lang = lang;
