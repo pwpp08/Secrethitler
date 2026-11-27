@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import QRCode from 'qrcode';
 import { Medallion } from '../art/cards.tsx';
 import type { RoomView } from '../engine/room.ts';
@@ -25,10 +25,116 @@ export function useAction(fn: () => Promise<void>) {
   return { run, busy, err, setErr };
 }
 
+/** Fires `onLong` after a ~0.5 s press that doesn't turn into a scroll. */
+function useLongPress(onLong: () => void, enabled: boolean) {
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const clear = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    start.current = null;
+  };
+  useEffect(() => clear, []);
+  if (!enabled) return {};
+  return {
+    onPointerDown: (e: PointerEvent) => {
+      if (e.button !== 0) return;
+      start.current = { x: e.clientX, y: e.clientY };
+      timer.current = setTimeout(() => {
+        clear();
+        onLong();
+      }, 520);
+    },
+    onPointerMove: (e: PointerEvent) => {
+      if (start.current && Math.hypot(e.clientX - start.current.x, e.clientY - start.current.y) > 10) clear();
+    },
+    onPointerUp: clear,
+    onPointerCancel: clear,
+    onPointerLeave: clear,
+    onContextMenu: (e: { preventDefault: () => void }) => {
+      e.preventDefault(); // right-click on desktop; also stops the phone's own long-press menu
+      clear();
+      onLong();
+    },
+  };
+}
+
+function PlayerRow({
+  name,
+  seat,
+  isMe,
+  isHostPlayer,
+  canManage,
+  canMove,
+  onUp,
+  onAskRemove,
+}: {
+  name: string;
+  seat: number;
+  isMe: boolean;
+  isHostPlayer: boolean;
+  canManage: boolean;
+  canMove: boolean;
+  onUp: () => void;
+  onAskRemove: () => void;
+}) {
+  const { t } = useT();
+  const press = useLongPress(onAskRemove, canManage && !isMe);
+  return (
+    <li className={canManage && !isMe ? 'removable' : undefined} {...press}>
+      <span className="seat">{seat}</span>
+      <Medallion name={name} size={34} />
+      <span className="name">
+        <span className="nm">{name}</span>
+        <span className="sub">
+          {isHostPlayer && <span className="badge">{t('host')}</span>}
+          {isMe && <span className="muted">({t('you')})</span>}
+        </span>
+      </span>
+      {canManage && (
+        <button
+          className="mini-btn"
+          aria-label={t('moveUp')}
+          title={t('moveUp')}
+          disabled={!canMove}
+          onPointerDown={(e) => e.stopPropagation()}
+          onContextMenu={(e) => e.stopPropagation()}
+          onClick={onUp}
+        >
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path d="M8 3 14 12H2Z" fill="currentColor" />
+          </svg>
+        </button>
+      )}
+    </li>
+  );
+}
+
+function RemoveDialog({ name, onCancel, onRemove }: { name: string; onCancel: () => void; onRemove: () => void }) {
+  const { t } = useT();
+  return (
+    <div className="modal-backdrop" onClick={onCancel} data-testid="remove-dialog">
+      <div className="paper modal-sheet" role="dialog" aria-modal="true" aria-labelledby="remove-title" onClick={(e) => e.stopPropagation()}>
+        <h2 id="remove-title">{t('removeTitle', { name })}</h2>
+        <p>{t('removeBody')}</p>
+        <div className="row">
+          <button type="button" className="btn ghost" style={{ color: 'var(--ink)' }} onClick={onCancel}>
+            {t('cancel')}
+          </button>
+          <button type="button" className="btn order" onClick={onRemove} data-testid="remove-confirm">
+            {t('remove')}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function Lobby({ room, view, onRules }: { room: RoomApi; view: RoomView; onRules: () => void }) {
   const { t } = useT();
   const [qr, setQr] = useState<string>('');
   const [copied, setCopied] = useState(false);
+  const [removing, setRemoving] = useState<{ id: string; name: string } | null>(null);
   const isHost = view.me === view.hostId;
   const link = `${location.origin}${location.pathname}?room=${view.code}`;
   const start = useAction(() => room.act({ type: 'start' }));
@@ -86,46 +192,21 @@ export function Lobby({ room, view, onRules }: { room: RoomApi; view: RoomView; 
         <section className="paper">
           <ul className="lobby-list">
             {view.players.map((p, i) => (
-              <li key={p.id}>
-                <span className="seat">{i + 1}</span>
-                <Medallion name={p.name} size={34} />
-                <span className="name">
-                  <span className="nm">{p.name}</span>
-                  <span className="sub">
-                    {p.id === view.hostId && <span className="badge">{t('host')}</span>}
-                    {p.id === view.me && <span className="muted">({t('you')})</span>}
-                  </span>
-                </span>
-                {isHost && (
-                  <>
-                    <button className="mini-btn" aria-label="up" disabled={i === 0} onClick={() => quiet({ type: 'move', playerId: p.id, dir: -1 })}>
-                      ▲
-                    </button>
-                    <button
-                      className="mini-btn"
-                      aria-label="down"
-                      disabled={i === view.players.length - 1}
-                      onClick={() => quiet({ type: 'move', playerId: p.id, dir: 1 })}
-                    >
-                      ▼
-                    </button>
-                    {p.id !== view.me && (
-                      <button
-                        className="mini-btn"
-                        aria-label={t('remove')}
-                        title={t('remove')}
-                        onClick={() => quiet({ type: 'kick', playerId: p.id })}
-                      >
-                        ✕
-                      </button>
-                    )}
-                  </>
-                )}
-              </li>
+              <PlayerRow
+                key={p.id}
+                name={p.name}
+                seat={i + 1}
+                isMe={p.id === view.me}
+                isHostPlayer={p.id === view.hostId}
+                canManage={isHost}
+                canMove={view.players.length > 1}
+                onUp={() => quiet({ type: 'move', playerId: p.id, dir: -1 })}
+                onAskRemove={() => setRemoving({ id: p.id, name: p.name })}
+              />
             ))}
           </ul>
           <p className="muted" style={{ fontSize: 13, marginBottom: 0 }}>
-            {t('seatOrder')}
+            {isHost ? t('seatOrderHost') : t('seatOrder')}
           </p>
         </section>
 
@@ -149,6 +230,16 @@ export function Lobby({ room, view, onRules }: { room: RoomApi; view: RoomView; 
           </button>
         </div>
       </div>
+      {removing && (
+        <RemoveDialog
+          name={removing.name}
+          onCancel={() => setRemoving(null)}
+          onRemove={() => {
+            void quiet({ type: 'kick', playerId: removing.id });
+            setRemoving(null);
+          }}
+        />
+      )}
     </main>
   );
 }

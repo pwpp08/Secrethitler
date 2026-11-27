@@ -303,6 +303,26 @@ button {
   gap: 16px;
 }
 
+.room-code > div:first-child {
+  min-width: 0;
+}
+
+@media (max-width: 360px) {
+  .room-code {
+    gap: 10px;
+  }
+
+  .room-code .code {
+    font-size: 46px !important;
+    letter-spacing: 4px !important;
+  }
+
+  .room-code .qr {
+    width: 88px !important;
+    height: 88px !important;
+  }
+}
+
 .room-code .code {
   font-family: var(--font-display);
   font-size: 60px;
@@ -348,6 +368,23 @@ button {
   border: 1.5px dashed var(--clay);
   border-radius: 6px;
   background: #fff;
+}
+
+/* Host can long-press a row to remove that player: no text selection or system menu. */
+.lobby-list li.removable {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: context-menu;
+}
+
+.modal-sheet h2 {
+  margin: 0 0 8px;
+}
+
+.modal-sheet p {
+  margin: 0 0 14px;
+  line-height: 1.45;
 }
 
 .lobby-list .seat {
@@ -425,6 +462,11 @@ button {
   font-size: 13px;
   color: var(--ink);
   cursor: pointer;
+}
+
+.mini-btn svg {
+  display: block;
+  margin: 0 auto;
 }
 
 .mini-btn:disabled {
@@ -1608,7 +1650,8 @@ button {
 /* Install-to-home-screen prompt                                       */
 /* ------------------------------------------------------------------ */
 
-.install-backdrop {
+.install-backdrop,
+.modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 70;
@@ -1620,7 +1663,8 @@ button {
   animation: fade-in 0.25s ease-out;
 }
 
-.install-sheet {
+.install-sheet,
+.modal-sheet {
   width: 100%;
   max-width: 440px;
   max-height: 100%;

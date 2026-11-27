@@ -33,6 +33,10 @@ describe('rooms', () => {
     expect(kicked.players).toHaveLength(4);
     const moved = applyRoomAction(r, 'k0', { type: 'move', playerId: r.players[1].id, dir: 1 }, rng);
     expect(moved.players.map((p) => p.name)).toEqual(['Host', 'P2', 'P1', 'P3', 'P4']);
+    const wrapped = applyRoomAction(r, 'k0', { type: 'move', playerId: r.players[0].id, dir: -1 }, rng);
+    expect(wrapped.players.map((p) => p.name)).toEqual(['P1', 'P2', 'P3', 'P4', 'Host']);
+    const wrappedDown = applyRoomAction(r, 'k0', { type: 'move', playerId: r.players[4].id, dir: 1 }, rng);
+    expect(wrappedDown.players.map((p) => p.name)).toEqual(['P4', 'Host', 'P1', 'P2', 'P3']);
   });
 
   it('views never contain other players’ keys or roles', () => {

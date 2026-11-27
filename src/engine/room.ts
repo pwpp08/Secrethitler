@@ -145,9 +145,15 @@ export function applyRoomAction(room: Room, key: string, action: RoomAction, rng
       if (!isHost) throw new GameError('host_only');
       if (inGame) throw new GameError('already_started');
       const i = r.players.findIndex((p) => p.id === action.playerId);
+      const n = r.players.length;
+      if (i < 0 || n < 2) break;
       const j = i + action.dir;
-      if (i < 0 || j < 0 || j >= r.players.length) break;
-      [r.players[i], r.players[j]] = [r.players[j], r.players[i]];
+      if (j < 0 || j >= n) {
+        // Past either end: wrap around (the top player moved up goes to the bottom, and vice versa).
+        const [p] = r.players.splice(i, 1);
+        if (j < 0) r.players.push(p);
+        else r.players.unshift(p);
+      } else [r.players[i], r.players[j]] = [r.players[j], r.players[i]];
       break;
     }
     case 'back_to_lobby': {
