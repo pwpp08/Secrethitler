@@ -47,13 +47,14 @@ function StatusBanner({ game, names }: { game: PlayerGameView; names: Record<str
   if (!game.alive && game.phase !== 'game_over') text = t('youAreDead');
   return (
     <div className={`status ${mine ? 'mine' : ''}`} data-testid="status" data-phase={game.phase}>
+      {game.phase !== 'game_over' && <span className="round-tag">{t('round', { n: game.round })}</span>}
       {game.specialElectionRound && game.phase !== 'game_over' && <span className="badge" style={{ marginRight: 8 }}>{t('specialElection')}</span>}
       {text}
     </div>
   );
 }
 
-export function Game({ room, view, game }: { room: RoomApi; view: RoomView; game: PlayerGameView }) {
+export function Game({ room, view, game, onRules }: { room: RoomApi; view: RoomView; game: PlayerGameView; onRules: () => void }) {
   const { t } = useT();
   const [selected, setSelected] = useState<string | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -93,13 +94,19 @@ export function Game({ room, view, game }: { room: RoomApi; view: RoomView; game
 
   return (
     <main>
-      <StatusBanner game={game} names={names} />
+      <div className="status-row">
+        <StatusBanner game={game} names={names} />
+        {!over && <PeekFab game={game} />}
+      </div>
       <Boards game={game} />
       <h2 className="section-title">{t('players')}</h2>
       <PlayerGrid game={game} selectable={targets} selected={selected} onSelect={setSelected} />
       <div className="row" style={{ marginTop: 16 }}>
         <button className="btn ghost" onClick={() => setHistoryOpen(true)}>
           {t('log')}
+        </button>
+        <button className="btn ghost" onClick={onRules}>
+          {t('rules')}
         </button>
         {over && hideOver && (
           <button className="btn order" onClick={() => setHideOver(false)}>
@@ -109,7 +116,6 @@ export function Game({ room, view, game }: { room: RoomApi; view: RoomView; game
       </div>
 
       {!over && <Dock game={game} play={room.play} selected={selected} clearSelected={() => setSelected(null)} names={names} />}
-      {!over && <PeekFab game={game} />}
       <EventLayer key={view.gameNo} game={game} seen={seen} setSeen={setSeen} />
       {historyOpen && <HistorySheet history={game.history} names={names} onClose={() => setHistoryOpen(false)} />}
       {over && idle && !hideOver && <GameOver game={game} view={view} room={room} onHide={() => setHideOver(true)} />}

@@ -5,7 +5,7 @@ import { Game } from './Game.tsx';
 import { Home } from './Home.tsx';
 import { Lobby } from './Lobby.tsx';
 import { RulesSheet } from './RulesSheet.tsx';
-import { TopBar } from './TopBar.tsx';
+import { InstallPrompt } from './InstallPrompt.tsx';
 import { usePwaUpdate } from './pwa.ts';
 
 export function App() {
@@ -30,18 +30,24 @@ export function App() {
 
   const view = room.view;
   let screen;
+  const onRules = () => setRulesOpen(true);
   if (room.booting) screen = <div className="status">{t('connecting')}</div>;
-  else if (!view) screen = <Home room={room} />;
-  else if (view.game) screen = <Game room={room} view={view} game={view.game} />;
-  else screen = <Lobby room={room} view={view} />;
+  else if (!view) screen = <Home room={room} onRules={onRules} />;
+  else if (view.game) screen = <Game room={room} view={view} game={view.game} onRules={onRules} />;
+  else screen = <Lobby room={room} view={view} onRules={onRules} />;
 
   return (
     <LangContext.Provider value={ctx}>
       <div className="app">
-        <TopBar view={view} status={room.status} onRules={() => setRulesOpen(true)} />
+        {view && room.status !== 'online' && (
+          <div className="conn-banner" role="status">
+            {room.status === 'offline' ? t('reconnecting') : t('connecting')}
+          </div>
+        )}
         {screen}
       </div>
       {rulesOpen && <RulesSheet onClose={() => setRulesOpen(false)} />}
+      <InstallPrompt active={!room.booting && !view} />
     </LangContext.Provider>
   );
 }

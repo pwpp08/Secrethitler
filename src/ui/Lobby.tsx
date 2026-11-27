@@ -25,7 +25,7 @@ export function useAction(fn: () => Promise<void>) {
   return { run, busy, err, setErr };
 }
 
-export function Lobby({ room, view }: { room: RoomApi; view: RoomView }) {
+export function Lobby({ room, view, onRules }: { room: RoomApi; view: RoomView; onRules: () => void }) {
   const { t } = useT();
   const [qr, setQr] = useState<string>('');
   const [copied, setCopied] = useState(false);
@@ -53,81 +53,101 @@ export function Lobby({ room, view }: { room: RoomApi; view: RoomView }) {
   };
 
   return (
-    <main>
-      <h2 className="section-title">{t('lobby')}</h2>
-      <section className="paper">
-        <div className="room-code">
-          <div style={{ flex: 1 }}>
-            <div className="muted" style={{ fontSize: 14 }}>
-              {t('roomCode')}
+    <main className="lobby">
+      <div>
+        <h2 className="section-title">{t('lobby')}</h2>
+        <section className="paper">
+          <div className="room-code">
+            <div style={{ flex: 1 }}>
+              <div className="muted" style={{ fontSize: 14 }}>
+                {t('roomCode')}
+              </div>
+              <div className="code" data-testid="room-code">
+                {view.code}
+              </div>
+              <p className="muted" style={{ fontSize: 13, margin: '6px 0 0' }}>
+                {t('shareCode')}
+              </p>
             </div>
-            <div className="code" data-testid="room-code">
-              {view.code}
-            </div>
-            <p className="muted" style={{ fontSize: 13, margin: '6px 0 0' }}>
-              {t('shareCode')}
-            </p>
+            <div className="qr">{qr && <img src={qr} alt="QR" />}</div>
           </div>
-          <div className="qr">{qr && <img src={qr} alt="QR" />}</div>
-        </div>
-        <button className="btn ghost block" style={{ color: 'var(--ink)', marginTop: 12 }} onClick={copy}>
-          {copied ? t('copied') : t('copyLink')}
-        </button>
-      </section>
+          <button className="btn ghost block" style={{ color: 'var(--ink)', marginTop: 12 }} onClick={copy}>
+            {copied ? t('copied') : t('copyLink')}
+          </button>
+        </section>
 
-      {view.spectating && <div className="status">{t('spectating')}</div>}
+        {view.spectating && <div className="status">{t('spectating')}</div>}
+      </div>
 
-      <h2 className="section-title">
-        {t('players')} · {view.players.length}/{MAX_PLAYERS}
-      </h2>
-      <section className="paper">
-        <ul className="lobby-list">
-          {view.players.map((p, i) => (
-            <li key={p.id}>
-              <span className="seat">{i + 1}</span>
-              <Medallion name={p.name} size={34} />
-              <span className="name">
-                {p.name} {p.id === view.me && <span className="muted">({t('you')})</span>}
-              </span>
-              {p.id === view.hostId && <span className="badge">{t('host')}</span>}
-              {isHost && (
-                <>
-                  <button className="mini-btn" aria-label="up" disabled={i === 0} onClick={() => quiet({ type: 'move', playerId: p.id, dir: -1 })}>
-                    ▲
-                  </button>
-                  <button className="mini-btn" aria-label="down" disabled={i === view.players.length - 1} onClick={() => quiet({ type: 'move', playerId: p.id, dir: 1 })}>
-                    ▼
-                  </button>
-                  {p.id !== view.me && (
-                    <button className="mini-btn" aria-label={t('remove')} title={t('remove')} onClick={() => quiet({ type: 'kick', playerId: p.id })}>
-                      ✕
+      <div>
+        <h2 className="section-title">
+          {t('players')} · {view.players.length}/{MAX_PLAYERS}
+        </h2>
+        <section className="paper">
+          <ul className="lobby-list">
+            {view.players.map((p, i) => (
+              <li key={p.id}>
+                <span className="seat">{i + 1}</span>
+                <Medallion name={p.name} size={34} />
+                <span className="name">
+                  <span className="nm">{p.name}</span>
+                  <span className="sub">
+                    {p.id === view.hostId && <span className="badge">{t('host')}</span>}
+                    {p.id === view.me && <span className="muted">({t('you')})</span>}
+                  </span>
+                </span>
+                {isHost && (
+                  <>
+                    <button className="mini-btn" aria-label="up" disabled={i === 0} onClick={() => quiet({ type: 'move', playerId: p.id, dir: -1 })}>
+                      ▲
                     </button>
-                  )}
-                </>
-              )}
-            </li>
-          ))}
-        </ul>
-        <p className="muted" style={{ fontSize: 13, marginBottom: 0 }}>
-          {t('seatOrder')}
-        </p>
-      </section>
+                    <button
+                      className="mini-btn"
+                      aria-label="down"
+                      disabled={i === view.players.length - 1}
+                      onClick={() => quiet({ type: 'move', playerId: p.id, dir: 1 })}
+                    >
+                      ▼
+                    </button>
+                    {p.id !== view.me && (
+                      <button
+                        className="mini-btn"
+                        aria-label={t('remove')}
+                        title={t('remove')}
+                        onClick={() => quiet({ type: 'kick', playerId: p.id })}
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+          <p className="muted" style={{ fontSize: 13, marginBottom: 0 }}>
+            {t('seatOrder')}
+          </p>
+        </section>
 
-      <div className="stack" style={{ marginTop: 16 }}>
-        {isHost ? (
-          <>
-            {missing > 0 && <div className="status">{t('needPlayers', { n: missing })}</div>}
-            <button className="btn order block" disabled={missing > 0 || start.busy} onClick={start.run} data-testid="start">
-              {t('startGame')}
-            </button>
-          </>
-        ) : (
-          <div className="status">{t('waitingForHost')}</div>
-        )}
-        {start.err && <p className="error">{start.err}</p>}
-        <button className="btn ghost block" onClick={() => quiet({ type: 'leave' })}>
-          {t('leaveRoom')}
-        </button>
+        <div className="stack" style={{ marginTop: 16 }}>
+          {isHost ? (
+            <>
+              {missing > 0 && <div className="status">{t('needPlayers', { n: missing })}</div>}
+              <button className="btn order block" disabled={missing > 0 || start.busy} onClick={start.run} data-testid="start">
+                {t('startGame')}
+              </button>
+            </>
+          ) : (
+            <div className="status">{t('waitingForHost')}</div>
+          )}
+          {start.err && <p className="error">{start.err}</p>}
+          <button className="btn ghost block" onClick={onRules}>
+            {t('howToPlay')}
+          </button>
+          <button className="btn ghost block" onClick={() => quiet({ type: 'leave' })}>
+            {t('leaveRoom')}
+          </button>
+        </div>
       </div>
     </main>
   );

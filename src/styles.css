@@ -26,6 +26,8 @@
 
   --dock-h: 0px;
   --safe-b: env(safe-area-inset-bottom, 0px);
+  --gutter-l: max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(16px, env(safe-area-inset-right, 0px));
   color-scheme: light;
 }
 
@@ -33,15 +35,31 @@
   box-sizing: border-box;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+}
+
 html,
 body {
   margin: 0;
-  overflow-x: hidden;
   min-height: 100%;
   color: var(--ink);
   font-family: var(--font-body);
   -webkit-tap-highlight-color: transparent;
-  overscroll-behavior-y: none;
+}
+
+/* Hide sideways overflow without turning <body> into its own scroll box
+   (that broke the sticky header and could trap scrolling on phones). */
+body {
+  overflow-x: clip;
+}
+
+@supports not (overflow: clip) {
+  body {
+    overflow-x: hidden;
+  }
 }
 
 body {
@@ -58,76 +76,21 @@ button {
 .app {
   max-width: 600px;
   margin: 0 auto;
-  padding: 0 16px calc(var(--dock-h) + 24px + var(--safe-b));
+  padding: env(safe-area-inset-top, 0px) var(--gutter-r) calc(var(--dock-h) + 24px + var(--safe-b)) var(--gutter-l);
+  min-height: 100vh;
   min-height: 100dvh;
 }
 
-/* ------------------------------------------------------------------ */
-/* Header                                                              */
-/* ------------------------------------------------------------------ */
-
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 -16px;
-  padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 8px;
-  background: var(--ink);
-  color: var(--paper);
-  border-bottom: 4px solid var(--clay);
-}
-
-.topbar .brand {
-  flex: 1 1 0;
-  min-width: 0;
-  font-family: var(--font-display);
-  font-size: 21px;
-  letter-spacing: 0.5px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.topbar > :not(.brand) {
-  flex: none;
-}
-
-.topbar .round {
-  font-family: var(--font-label);
-  font-weight: 700;
-  font-size: 13px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--clay-light);
-  white-space: nowrap;
-}
-
-.icon-btn {
-  display: inline-grid;
-  place-items: center;
-  min-width: 38px;
-  height: 38px;
-  padding: 0 8px;
-  border: 2px solid var(--paper);
-  border-radius: 6px;
-  background: transparent;
-  color: var(--paper);
-  font-family: var(--font-label);
-  font-weight: 700;
-  font-size: 16px;
-  cursor: pointer;
-}
-
-.icon-btn:active {
-  transform: translateY(1px);
-}
-
 .conn-banner {
-  margin: 8px 0 0;
-  padding: 6px 10px;
+  position: fixed;
+  z-index: 46;
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 6px 12px;
+  box-shadow: 0 3px 0 rgba(47, 43, 40, 0.3);
   border-radius: 6px;
   background: var(--red);
   color: var(--paper);
@@ -372,10 +335,15 @@ button {
   gap: 8px;
 }
 
+.lobby-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .lobby-list li {
   display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
   padding: 8px 10px;
   border: 1.5px dashed var(--clay);
   border-radius: 6px;
@@ -393,11 +361,42 @@ button {
 .lobby-list .name {
   flex: 1;
   min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.lobby-list .name .nm {
   font-weight: 700;
   font-size: 18px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.lobby-list .name .sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.lobby-list .name .sub:empty {
+  display: none;
+}
+
+@media (max-width: 360px) {
+  .lobby-list li {
+    gap: 4px;
+    padding: 8px 6px;
+  }
+
+  .lobby-list .seat {
+    width: 16px;
+  }
+
+  .mini-btn {
+    min-width: 30px;
+  }
 }
 
 .badge {
@@ -556,11 +555,18 @@ button {
   text-align: center;
 }
 
+.slot {
+  container-type: inline-size;
+}
+
 .slot span {
   max-width: 100%;
   background: #fff;
   padding: 1px 2px;
   border-radius: 2px;
+  /* Sized from the slot's width (fits "DICTATORSHIP" / "DEMOCRACY"); falls back to the fixed size. */
+  font-size: clamp(3.5px, calc((100cqi - 4px) / 8.6), 11px);
+  letter-spacing: 0;
 }
 
 .slot.win {
@@ -905,6 +911,16 @@ button {
   line-height: 1.35;
 }
 
+.status .round-tag {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--font-label);
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--clay);
+}
+
 .status.mine {
   border-left-color: var(--red);
   background: #fff;
@@ -927,7 +943,7 @@ button {
   right: 0;
   bottom: 0;
   z-index: 30;
-  padding: 12px 16px calc(12px + var(--safe-b));
+  padding: 12px var(--gutter-r) calc(12px + var(--safe-b)) var(--gutter-l);
   background: var(--paper);
   border-top: 4px solid var(--ink);
   box-shadow: 0 -8px 24px rgba(47, 43, 40, 0.25);
@@ -1056,12 +1072,24 @@ button {
 /* Envelope peek button                                                */
 /* ------------------------------------------------------------------ */
 
+/* Sits beside the status banner, so it never covers the boards. */
+.status-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.status-row .status {
+  flex: 1;
+  min-width: 0;
+  margin-top: 0;
+  align-self: stretch;
+}
+
 .peek-fab {
-  position: fixed;
-  right: max(16px, calc(50vw - 284px));
-  bottom: calc(var(--dock-h) + 14px + var(--safe-b));
-  z-index: 31;
-  width: 72px;
+  flex: none;
+  width: 66px;
   padding: 0;
   border: 0;
   background: none;
@@ -1071,7 +1099,6 @@ button {
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   filter: drop-shadow(0 3px 0 rgba(47, 43, 40, 0.35));
-  transition: bottom 0.2s;
 }
 
 .peek-fab .envelope {
@@ -1434,7 +1461,7 @@ button {
 .toast-stack {
   position: fixed;
   left: 50%;
-  top: calc(66px + env(safe-area-inset-top, 0px));
+  top: calc(12px + env(safe-area-inset-top, 0px));
   transform: translateX(-50%);
   z-index: 45;
   display: grid;
@@ -1534,17 +1561,6 @@ button {
   }
 }
 
-.slots.six .slot {
-  font-size: 6.6px;
-  letter-spacing: 0.1px;
-}
-
-@media (min-width: 720px) {
-  .slots.six .slot,
-  .slot {
-    font-size: 10px;
-  }
-}
 
 /* Design reference sheet (?art) */
 .art-sheet {
@@ -1586,4 +1602,182 @@ button {
   text-align: center;
   font-size: 11px;
   color: var(--ink-soft);
+}
+
+/* ------------------------------------------------------------------ */
+/* Install-to-home-screen prompt                                       */
+/* ------------------------------------------------------------------ */
+
+.install-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px var(--gutter-r) calc(16px + var(--safe-b)) var(--gutter-l);
+  background: rgba(47, 43, 40, 0.55);
+  animation: fade-in 0.25s ease-out;
+}
+
+.install-sheet {
+  width: 100%;
+  max-width: 440px;
+  max-height: 100%;
+  overflow-y: auto;
+  animation: slide-up 0.3s ease-out;
+}
+
+.install-sheet .install-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.install-sheet .install-head img {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  flex: none;
+  box-shadow: 0 2px 0 rgba(47, 43, 40, 0.25);
+}
+
+.install-sheet h2 {
+  margin: 0;
+}
+
+.install-sheet p {
+  margin: 0 0 10px;
+  line-height: 1.45;
+}
+
+.install-steps {
+  margin: 0 0 14px;
+  padding-left: 22px;
+  line-height: 1.5;
+}
+
+.install-steps li + li {
+  margin-top: 6px;
+}
+
+.install-steps .glyph {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 4px;
+  border: 1.5px solid var(--ink);
+  border-radius: 5px;
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 14px;
+  vertical-align: -3px;
+}
+
+.install-steps .glyph svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Phones held sideways                                                */
+/* ------------------------------------------------------------------ */
+
+@media (orientation: landscape) and (max-height: 600px) {
+  .app {
+    max-width: 1100px;
+  }
+
+  .section-title {
+    margin: 14px 0 8px;
+  }
+
+  /* Home: poster beside the buttons instead of above them. */
+  main.home {
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+    gap: 20px;
+    align-items: center;
+    padding-top: 12px;
+  }
+
+  main.home .poster {
+    margin: 0;
+    width: min(42vw, calc((100dvh - 110px) * 0.75));
+  }
+
+  main.home .home-actions,
+  main.home form {
+    margin: 0;
+  }
+
+  /* Lobby: room code on the left, players on the right. */
+  main.lobby {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .room-code .code {
+    font-size: 48px;
+  }
+
+  .room-code .qr {
+    width: 96px;
+    height: 96px;
+  }
+
+  /* Game: both boards side by side, the decks underneath. */
+  .boards {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'rep ord'
+      'piles piles';
+    align-items: start;
+  }
+
+  .boards .board.republic {
+    grid-area: rep;
+  }
+
+  .boards .board.order {
+    grid-area: ord;
+  }
+
+  .boards .piles {
+    grid-area: piles;
+  }
+
+  .peek-fab {
+    width: 56px;
+  }
+
+  /* Cards in the action dock must leave room to see the table. */
+  .hand-card {
+    width: min(16vw, 24vh, 120px);
+  }
+
+  .ballot-btn {
+    width: min(18vw, 27vh, 128px);
+  }
+
+  .dock {
+    padding-top: 8px;
+    padding-bottom: calc(8px + var(--safe-b));
+  }
+
+  .dock-inner {
+    gap: 6px;
+  }
+
+  .night-envelope {
+    width: min(40vw, 46vh, 320px);
+  }
+
+  .night-envelope-static {
+    width: min(30vw, 36vh, 240px);
+  }
 }

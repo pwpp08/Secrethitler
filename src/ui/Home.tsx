@@ -5,7 +5,7 @@ import { errorText, useT } from '../i18n.ts';
 import { BackendError, storage } from '../net/backend.ts';
 import type { RoomApi } from '../net/useRoom.ts';
 
-export function Home({ room }: { room: RoomApi }) {
+export function Home({ room, onRules }: { room: RoomApi; onRules: () => void }) {
   const { t } = useT();
   const urlCode = normalizeCode(new URLSearchParams(location.search).get('room') ?? '');
   const [mode, setMode] = useState<'menu' | 'create' | 'join'>(urlCode ? 'join' : 'menu');
@@ -32,7 +32,7 @@ export function Home({ room }: { room: RoomApi }) {
 
 
   return (
-    <main>
+    <main className="home">
       <div className="poster">
         <Poster />
       </div>
@@ -43,6 +43,9 @@ export function Home({ room }: { room: RoomApi }) {
           </button>
           <button className="btn republic block" onClick={() => setMode('join')}>
             {t('joinRoom')}
+          </button>
+          <button className="btn ghost block" style={{ color: 'var(--ink)' }} onClick={onRules}>
+            {t('howToPlay')}
           </button>
         </div>
       ) : (
