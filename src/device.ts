@@ -1,20 +1,8 @@
 // Small device helpers: synthesized sound effects, haptics and screen wake lock.
-import { storage } from './net/backend.ts';
 
 let ctx: AudioContext | null = null;
-let muted = storage('sc.muted') === '1';
-
-export function isMuted() {
-  return muted;
-}
-
-export function setMuted(m: boolean) {
-  muted = m;
-  storage('sc.muted', m ? '1' : '0');
-}
 
 function audio(): AudioContext | null {
-  if (muted) return null;
   try {
     ctx ??= new AudioContext();
     if (ctx.state === 'suspended') void ctx.resume();

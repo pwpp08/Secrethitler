@@ -179,7 +179,6 @@ const en = {
   hist_chaos: 'chaos',
   hist_vetoed: 'vetoed',
 
-  sound: 'Sound',
   close: 'Close',
 
   // Errors
