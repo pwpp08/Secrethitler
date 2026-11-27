@@ -4,16 +4,18 @@ function RulesEn() {
   return (
     <div className="rules-text">
       <p>
-        <b>1932.</b> A fragile Republic holds the line against the rising <b>Iron Order</b>. Most players are loyal Republicans, but the Iron Order hides
-        among you — and one of them is <b>the Shadow</b>, the one who would be Chancellor.
+        <b>1932.</b> The young Republic is fragile. Unemployment is high, the streets are restless, and the <b>Iron Order</b> &mdash; a movement of
+        uniforms, rallies and iron fists &mdash; promises order at the price of freedom. Most of you are loyal Republicans trying to save democracy. But
+        the Order hides among you, and one of them is <b>the Shadow</b>: a would-be dictator waiting to be handed power legally.
       </p>
       <h3>Teams &amp; goals</h3>
       <ul>
         <li>
-          <b>Republic</b> wins by enacting 5 Republic decrees or by executing the Shadow.
+          <b>Republic</b> wins by passing 5 Republic decrees, or by unmasking and executing the Shadow.
         </li>
         <li>
-          <b>Iron Order</b> wins by enacting 6 Order decrees, or by electing the Shadow as Chancellor once 3 Order decrees are on the board.
+          <b>Iron Order</b> wins when the Republic falls: 6 Order decrees become law, or the Shadow is elected Chancellor once 3 Order decrees are on
+          the board.
         </li>
       </ul>
       <p>

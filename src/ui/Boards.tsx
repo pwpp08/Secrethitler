@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { CardBack, PolicyCard } from '../art/cards.tsx';
-import { OrderEmblem, PowerIcon, RepublicEmblem } from '../art/emblems.tsx';
+import { BallotBoxIcon, OrderEmblem, PowerIcon, RepublicEmblem } from '../art/emblems.tsx';
 import type { PlayerGameView } from '../engine/view.ts';
 import { useT, type MsgKey } from '../i18n.ts';
 
@@ -28,6 +28,7 @@ export function Boards({ game }: { game: PlayerGameView }) {
           <RepublicEmblem size={22} />
         </header>
         <div className="board-field">
+          <div className="board-strip">{t('board_republic_note')}</div>
           <div className="slots five">
             {Array.from({ length: 5 }, (_, i) => (
               <div key={i} className={`slot ${i === 4 ? 'win' : ''}`} data-testid={`r-slot-${i}`}>
@@ -35,7 +36,7 @@ export function Boards({ game }: { game: PlayerGameView }) {
                   <PolicyCard policy="R" className={i === newR ? 'just-placed' : ''} />
                 ) : i === 4 ? (
                   <>
-                    <RepublicEmblem size={20} />
+                    <BallotBoxIcon size={24} />
                     <span>{t('republicWins')}</span>
                   </>
                 ) : null}
@@ -79,7 +80,7 @@ export function Boards({ game }: { game: PlayerGameView }) {
           <OrderEmblem size={22} />
         </header>
         <div className="board-field">
-          <div className="board-strip">{t(`board_knows_${game.boardKind}` as MsgKey)}</div>
+          <div className="board-strip">{t('board_order_note')}</div>
           <div className="slots six">
             {game.board.map((power, i) => (
               <div key={i} className={`slot ${i === 5 ? 'win' : ''} ${i >= 3 ? 'danger' : ''}`} data-testid={`o-slot-${i}`}>
@@ -110,6 +111,7 @@ export function Boards({ game }: { game: PlayerGameView }) {
             {t('shadowDanger')}
           </div>
           {game.vetoUnlocked && <div className="board-strip">✦ {t('vetoUnlocked')}</div>}
+          <div className="board-foot-note">{t(`board_knows_${game.boardKind}` as MsgKey)}</div>
         </div>
       </section>
     </div>
