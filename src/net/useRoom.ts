@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { RoomAction, RoomView } from '../engine/room.ts';
+import { ROOM_IDLE_MS, type RoomAction, type RoomView } from '../engine/room.ts';
 import type { GameAction } from '../engine/types.ts';
 import { storage, type Backend, type ConnStatus } from './backend.ts';
 import { WsBackend } from './ws-backend.ts';
@@ -36,6 +36,8 @@ export function useRoom(): RoomApi {
   const [status, setStatus] = useState<ConnStatus>('connecting');
   const [booting, setBooting] = useState(true);
   const started = useRef(false);
+  /** When the room last changed, as this phone saw it. */
+  const changedAt = useRef(Date.now());
 
   useEffect(() => {
     if (started.current) return;
@@ -45,6 +47,7 @@ export function useRoom(): RoomApi {
       backend.start({
         onView: (v) => {
           storage('sc.room', v.code);
+          changedAt.current = Date.now();
           setView(v);
         },
         onLeft: () => {
@@ -64,6 +67,24 @@ export function useRoom(): RoomApi {
       } else setBooting(false);
     })();
   }, []);
+
+  // A room nobody has acted in for ROOM_IDLE_MS is over on the server. Ask
+  // again once it has been quiet that long: the server says it is gone and
+  // this phone goes back to the start screen instead of waiting forever.
+  useEffect(() => {
+    if (!view) return;
+    const code = view.code;
+    const timer = setInterval(() => {
+      if (!backend || Date.now() - changedAt.current < ROOM_IDLE_MS + 15_000) return;
+      changedAt.current = Date.now();
+      void backend.resume(code).then((ok) => {
+        if (ok) return;
+        storage('sc.room', null);
+        setView(null);
+      });
+    }, 30_000);
+    return () => clearInterval(timer);
+  }, [view?.code]);
 
   const create = useCallback((name: string) => backend!.create(name), []);
   const join = useCallback((code: string, name: string) => backend!.join(code, name), []);

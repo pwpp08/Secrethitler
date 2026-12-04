@@ -14,6 +14,7 @@ import {
   applyRoomAction,
   createRoom,
   findPlayerByKey,
+  isRoomIdle,
   joinRoom,
   makeRoomCode,
   normalizeCode,
@@ -29,7 +30,6 @@ const ROOT = resolve(import.meta.dirname, '..');
 const DIST = join(ROOT, 'dist');
 const DATA_DIR = process.env.DATA_DIR ?? join(ROOT, 'data');
 const DATA_FILE = join(DATA_DIR, 'rooms.json');
-const ROOM_TTL_MS = 1000 * 60 * 60 * 12;
 
 // ---------------------------------------------------------------------------
 // Room store (in memory, persisted to disk so a restart doesn't end games)
@@ -40,7 +40,7 @@ const rooms = new Map<string, Room>();
 try {
   if (existsSync(DATA_FILE)) {
     const saved = JSON.parse(readFileSync(DATA_FILE, 'utf8')) as Room[];
-    for (const r of saved) if (Date.now() - r.updatedAt < ROOM_TTL_MS) rooms.set(r.code, r);
+    for (const r of saved) if (!isRoomIdle(r)) rooms.set(r.code, r);
     console.log(`Restored ${rooms.size} room(s)`);
   }
 } catch (e) {
@@ -61,10 +61,6 @@ function scheduleSave() {
   }, 500);
 }
 
-setInterval(() => {
-  const now = Date.now();
-  for (const [code, r] of rooms) if (now - r.updatedAt > ROOM_TTL_MS) rooms.delete(code);
-}, 60_000).unref();
 
 // ---------------------------------------------------------------------------
 // WebSocket protocol
@@ -108,7 +104,10 @@ function handle(c: Conn, msg: ClientMsg) {
         c.key = String(msg.key || '');
         const code = normalizeCode(msg.code ?? '');
         const room = rooms.get(code);
-        if (room && c.key && findPlayerByKey(room, c.key)) {
+        if (room && isRoomIdle(room)) {
+          expire(room.code);
+          send(c, { t: 'no_room' });
+        } else if (room && c.key && findPlayerByKey(room, c.key)) {
           c.code = code;
           send(c, { t: 'view', view: roomViewFor(room, c.key) });
         } else send(c, { t: 'no_room' });
@@ -132,7 +131,7 @@ function handle(c: Conn, msg: ClientMsg) {
         if (!c.key) throw new GameError('bad_request');
         const code = normalizeCode(msg.code);
         const room = rooms.get(code);
-        if (!room) throw new GameError('room_not_found');
+        if (!room || isRoomIdle(room)) throw new GameError('room_not_found');
         const next = joinRoom(room, c.key, msg.name, cryptoRng);
         rooms.set(code, next);
         c.code = code;
@@ -145,6 +144,10 @@ function handle(c: Conn, msg: ClientMsg) {
         if (!c.key || !c.code) throw new GameError('not_in_room');
         const room = rooms.get(c.code);
         if (!room) throw new GameError('room_not_found');
+        if (isRoomIdle(room)) {
+          expire(room.code);
+          throw new GameError('room_not_found');
+        }
         const next = applyRoomAction(room, c.key, msg.action, cryptoRng);
         rooms.set(room.code, next);
         send(c, { t: 'ok', reqId });
@@ -236,6 +239,21 @@ wss.on('connection', (ws) => {
   });
   ws.on('close', () => conns.delete(c));
 });
+
+/** Forget an idle room and send its phones back to the start screen. */
+function expire(code: string) {
+  rooms.delete(code);
+  for (const c of conns) {
+    if (c.code !== code) continue;
+    c.code = null;
+    send(c, { t: 'left' });
+  }
+  scheduleSave();
+}
+
+setInterval(() => {
+  for (const r of [...rooms.values()]) if (isRoomIdle(r)) expire(r.code);
+}, 30_000).unref();
 
 setInterval(() => {
   for (const c of conns) {

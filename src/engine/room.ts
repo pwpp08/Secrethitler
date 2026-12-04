@@ -47,6 +47,17 @@ export interface RoomView {
   spectating: boolean;
 }
 
+/**
+ * A room nobody has acted in for this long is over: every backend forgets it
+ * and sends its phones back to the start screen. Without this, a phone kept
+ * rejoining an abandoned room (a test game a few days old) on every launch.
+ */
+export const ROOM_IDLE_MS = 10 * 60 * 1000;
+
+export function isRoomIdle(room: Room, now = Date.now()): boolean {
+  return now - room.updatedAt > ROOM_IDLE_MS;
+}
+
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I/O to avoid confusion
 
 export function makeRoomCode(rng: Rng): string {

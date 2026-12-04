@@ -5,7 +5,9 @@ import {
   applyRoomAction,
   createRoom,
   findPlayerByKey,
+  isRoomIdle,
   joinRoom,
+  ROOM_IDLE_MS,
   makeRoomCode,
   normalizeCode,
   roomViewFor,
@@ -32,7 +34,20 @@ async function loadRoom(code: string): Promise<Room> {
   const { data, error } = await admin.from('rooms').select('state').eq('code', code).maybeSingle();
   if (error) throw error;
   if (!data) throw new GameError('room_not_found');
-  return data.state as Room;
+  const room = data.state as Room;
+  if (isRoomIdle(room)) {
+    // Over: forget it. Its player_views rows go with it (on delete cascade).
+    await admin.from('rooms').delete().eq('code', code);
+    throw new GameError('room_not_found');
+  }
+  return room;
+}
+
+/** Forget every room idle past ROOM_IDLE_MS (run on each create). */
+async function sweepIdleRooms() {
+  const cutoff = new Date(Date.now() - ROOM_IDLE_MS).toISOString();
+  const { error } = await admin.from('rooms').delete().lt('updated_at', cutoff);
+  if (error) console.error('sweep failed', error);
 }
 
 /** Optimistic-concurrency save: only succeeds if nobody else saved in between. */
@@ -90,6 +105,7 @@ Deno.serve(async (req) => {
 
     switch (body.op) {
       case 'create': {
+        await sweepIdleRooms();
         for (let i = 0; i < 10; i++) {
           const code = makeRoomCode(cryptoRng);
           const room = createRoom(code, key, String(body.name ?? ''), cryptoRng);
