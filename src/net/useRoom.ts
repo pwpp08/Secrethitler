@@ -38,6 +38,7 @@ export function useRoom(): RoomApi {
   const started = useRef(false);
   /** When the room last changed, as this phone saw it. */
   const changedAt = useRef(Date.now());
+  const lastRev = useRef(-1);
 
   useEffect(() => {
     if (started.current) return;
@@ -47,7 +48,12 @@ export function useRoom(): RoomApi {
       backend.start({
         onView: (v) => {
           storage('sc.room', v.code);
-          changedAt.current = Date.now();
+          // A new revision is activity; a re-sent copy of the same one is not.
+          if (v.rev !== lastRev.current) {
+            lastRev.current = v.rev;
+            changedAt.current = Date.now();
+            storage('sc.roomActive', String(changedAt.current));
+          }
           setView(v);
         },
         onLeft: () => {
@@ -56,6 +62,13 @@ export function useRoom(): RoomApi {
         },
         onStatus: setStatus,
       });
+      // A room this phone last saw move more than ROOM_IDLE_MS ago is over:
+      // start on the home screen rather than rejoining it, whatever the
+      // server still holds.
+      const active = Number(storage('sc.roomActive') ?? 0);
+      if (storage('sc.room') && (!active || Date.now() - active > ROOM_IDLE_MS)) {
+        storage('sc.room', null);
+      }
       const saved = storage('sc.room');
       if (saved) {
         backend
@@ -68,20 +81,16 @@ export function useRoom(): RoomApi {
     })();
   }, []);
 
-  // A room nobody has acted in for ROOM_IDLE_MS is over on the server. Ask
-  // again once it has been quiet that long: the server says it is gone and
-  // this phone goes back to the start screen instead of waiting forever.
+  // A room nobody has acted in for ROOM_IDLE_MS is over: this phone goes
+  // back to the start screen instead of waiting forever.
   useEffect(() => {
     if (!view) return;
-    const code = view.code;
     const timer = setInterval(() => {
       if (!backend || Date.now() - changedAt.current < ROOM_IDLE_MS + 15_000) return;
-      changedAt.current = Date.now();
-      void backend.resume(code).then((ok) => {
-        if (ok) return;
-        storage('sc.room', null);
-        setView(null);
-      });
+      // Quiet this long: the room is over, here as on the server.
+      storage('sc.room', null);
+      storage('sc.roomActive', null);
+      setView(null);
     }, 30_000);
     return () => clearInterval(timer);
   }, [view?.code]);
