@@ -83,7 +83,7 @@ export function Boards({ game }: { game: PlayerGameView }) {
           <div className="board-strip">{t('board_order_note')}</div>
           <div className="slots six">
             {game.board.map((power, i) => (
-              <div key={i} className={`slot ${i === 5 ? 'win' : ''} ${i >= 3 ? 'danger' : ''}`} data-testid={`o-slot-${i}`}>
+              <div key={i} className={`slot ${i === 5 ? 'win' : ''}`} data-testid={`o-slot-${i}`}>
                 {i < game.orderPolicies ? (
                   <PolicyCard policy="O" className={i === newO ? 'just-placed' : ''} />
                 ) : i === 5 ? (

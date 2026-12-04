@@ -270,6 +270,15 @@ button {
   flex: 1;
 }
 
+/* A third button drops to its own line on narrow phones instead of overflowing. */
+.row.wrap {
+  flex-wrap: wrap;
+}
+
+.row.wrap > * {
+  flex: 1 1 auto;
+}
+
 /* ------------------------------------------------------------------ */
 /* Home / poster                                                       */
 /* ------------------------------------------------------------------ */
@@ -390,7 +399,8 @@ button {
 .lobby-list .seat {
   font-family: var(--font-display);
   font-size: 20px;
-  width: 22px;
+  flex: none;
+  min-width: 22px;
   text-align: center;
   color: var(--clay);
 }
@@ -428,7 +438,7 @@ button {
   }
 
   .lobby-list .seat {
-    width: 16px;
+    min-width: 16px;
   }
 
   .mini-btn {
@@ -630,16 +640,6 @@ button {
   width: calc(100% + 3px);
   height: calc(100% + 3px);
   border-radius: 5px;
-}
-
-.slot.danger::after {
-  content: '';
-  position: absolute;
-  left: -4px;
-  right: -4px;
-  bottom: -6px;
-  height: 2.5px;
-  background: var(--red-dark);
 }
 
 .board-strip {
@@ -996,6 +996,7 @@ button {
   max-width: 600px;
   margin: 0 auto;
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* never wider than the screen */
   gap: 10px;
 }
 
@@ -1017,11 +1018,13 @@ button {
   display: flex;
   justify-content: center;
   gap: 12px;
+  padding-top: 16px; /* room for the lifted, outlined card under the hint */
 }
 
 .hand-card {
   position: relative;
-  width: min(28vw, 120px);
+  width: min(28vw, 120px, 24vh);
+  min-width: 0;
   border: 0;
   padding: 0;
   background: none;
@@ -1194,7 +1197,7 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 18px;
   padding: calc(24px + env(safe-area-inset-top, 0px)) 16px calc(24px + var(--safe-b));
   background: rgba(47, 43, 40, 0.97);
@@ -1204,8 +1207,22 @@ button {
   text-align: center;
 }
 
-.overlay.scroll {
-  justify-content: flex-start;
+.overlay > * {
+  flex-shrink: 0;
+}
+
+/* Centred when it fits; when it doesn't, start at the top and scroll
+   (plain justify-content:center pushes the top out of reach). */
+.overlay > :first-child {
+  margin-top: auto;
+}
+
+.overlay > :last-child {
+  margin-bottom: auto;
+}
+
+.overlay.scroll > :first-child {
+  margin-top: 0;
 }
 
 .overlay-title {
@@ -1242,7 +1259,7 @@ button {
   padding: 2px 16px 6px;
   border: 5px double currentColor;
   font-family: var(--font-display);
-  font-size: clamp(34px, 10vw, 54px);
+  font-size: clamp(28px, min(10vw, 11vh), 54px);
   letter-spacing: 2px;
   transform: rotate(-6deg);
   animation: stamp 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
@@ -1314,7 +1331,7 @@ button {
 }
 
 .big-card {
-  width: min(52vw, 220px);
+  width: min(52vw, 220px, 34vh);
   perspective: 800px;
 }
 
@@ -1338,7 +1355,7 @@ button {
 }
 
 .role-reveal .card-svg {
-  width: min(42vw, 180px);
+  width: min(42vw, 180px, 30vh);
   height: auto;
   border-radius: 8px;
   animation: slide-out-of-envelope 0.6s ease-out backwards;
@@ -1404,6 +1421,7 @@ button {
 
 .history-table th,
 .history-table td {
+  overflow-wrap: break-word;
   padding: 6px 4px;
   border-bottom: 1.5px dotted var(--clay);
   vertical-align: middle;
@@ -1417,6 +1435,57 @@ button {
   text-transform: uppercase;
   text-align: left;
   color: var(--ink-soft);
+}
+
+.history-table td:first-child {
+  white-space: nowrap;
+}
+
+/* Phones: each round becomes a card — names and result on top, votes underneath. */
+@media (max-width: 520px) {
+  .history-table,
+  .history-table tbody {
+    display: block;
+  }
+
+  .history-table thead {
+    display: none;
+  }
+
+  .history-table tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 10px;
+    row-gap: 6px;
+    align-items: start;
+    padding: 10px 0;
+    border-bottom: 1.5px dotted var(--clay);
+  }
+
+  .history-table td {
+    padding: 0;
+    border: 0;
+  }
+
+  .history-table td:nth-child(1) {
+    grid-area: 1 / 1;
+  }
+
+  .history-table td:nth-child(2) {
+    grid-area: 1 / 2;
+  }
+
+  .history-table td:nth-child(3) {
+    grid-area: 2 / 2 / 3 / 4;
+  }
+
+  .history-table td:nth-child(4) {
+    grid-area: 1 / 3;
+  }
+
+  .history-table td:nth-child(3):empty {
+    display: none;
+  }
 }
 
 .policy-pip {
@@ -1474,8 +1543,16 @@ button {
   display: grid;
   gap: 4px;
   justify-items: center;
+  min-width: 0; /* a long name must not widen the card */
   font-weight: 700;
   font-size: 13px;
+}
+
+.roles-grid .cell > span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .roles-grid .card-svg {
@@ -1726,10 +1803,10 @@ button {
 }
 
 /* ------------------------------------------------------------------ */
-/* Phones held sideways                                                */
+/* Sideways: tablets and wide windows (sideways phones get the "turn upright" screen) */
 /* ------------------------------------------------------------------ */
 
-@media (orientation: landscape) and (max-height: 600px) {
+@media (orientation: landscape) and (min-width: 640px) {
   .app {
     max-width: 1100px;
   }
@@ -1799,6 +1876,27 @@ button {
     width: 56px;
   }
 
+  /* Event overlays: tighter, and the vote cards in one or two rows. */
+  .overlay {
+    gap: 10px;
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(12px + var(--safe-b));
+  }
+
+  .overlay-title {
+    font-size: 30px;
+  }
+
+  .vote-grid {
+    max-width: 900px;
+    grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+    gap: 8px;
+  }
+
+  .vote-cell .flipper {
+    width: 48px;
+  }
+
   /* Cards in the action dock must leave room to see the table. */
   .hand-card {
     width: min(16vw, 24vh, 120px);
@@ -1823,5 +1921,57 @@ button {
 
   .night-envelope-static {
     width: min(30vw, 36vh, 240px);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Phones are played upright; tablets may turn sideways.               */
+/* ------------------------------------------------------------------ */
+
+.rotate-hint {
+  display: none;
+}
+
+/* A sideways phone: short, wide and touch-driven. Tablets are taller than 500px when sideways. */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .rotate-hint {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px calc(16px + env(safe-area-inset-right, 0px)) 16px calc(16px + env(safe-area-inset-left, 0px));
+    background: var(--ink);
+    color: var(--paper);
+    text-align: center;
+  }
+
+  .rotate-hint svg {
+    animation: rotate-nudge 1.6s ease-in-out infinite;
+  }
+
+  /* Nothing underneath should scroll or take taps. */
+  body:has(.rotate-hint) {
+    overflow: hidden;
+  }
+}
+
+@keyframes rotate-nudge {
+  0%,
+  30% {
+    transform: rotate(90deg);
+  }
+  60%,
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rotate-hint svg {
+    animation: none;
   }
 }

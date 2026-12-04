@@ -27,6 +27,8 @@ const en = {
   installAndroid2: 'Choose “Add to Home screen” or “Install app”.',
   notNow: 'Not now',
   gotIt: 'Got it',
+  rotateTitle: 'Turn your phone upright',
+  rotateBody: 'Shadow Chancellor is played with the phone held upright.',
 
   lobby: 'Lobby',
   shareCode: 'Friends join with this code, or scan the QR code',

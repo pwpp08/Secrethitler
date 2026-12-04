@@ -6,6 +6,7 @@ import { Home } from './Home.tsx';
 import { Lobby } from './Lobby.tsx';
 import { RulesSheet } from './RulesSheet.tsx';
 import { InstallPrompt } from './InstallPrompt.tsx';
+import { RotateHint } from './RotateHint.tsx';
 import { usePwaUpdate } from './pwa.ts';
 
 export function App() {
@@ -49,6 +50,7 @@ export function App() {
       </div>
       {rulesOpen && <RulesSheet onClose={() => setRulesOpen(false)} />}
       <InstallPrompt active={!room.booting && !view} />
+      <RotateHint />
     </LangContext.Provider>
   );
 }

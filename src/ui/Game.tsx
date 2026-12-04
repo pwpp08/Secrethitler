@@ -101,7 +101,7 @@ export function Game({ room, view, game, onRules }: { room: RoomApi; view: RoomV
       <Boards game={game} />
       <h2 className="section-title">{t('players')}</h2>
       <PlayerGrid game={game} selectable={targets} selected={selected} onSelect={setSelected} />
-      <div className="row" style={{ marginTop: 16 }}>
+      <div className="row wrap" style={{ marginTop: 16 }}>
         <button className="btn ghost" onClick={() => setHistoryOpen(true)}>
           {t('log')}
         </button>
